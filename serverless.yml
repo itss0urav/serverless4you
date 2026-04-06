@@ -1,0 +1,89 @@
+org: nomslead
+service: v0
+
+useDotenv: true
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  stage: ${env:STAGE, 'dev'}
+  region: ap-south-1
+  timeout: 10
+  memorySize: 256
+  environment:
+    MONGODB_URI: ${env:MONGODB_URI}
+    JWT_SECRET: ${env:JWT_SECRET}
+  httpApi:
+    cors:
+      allowedOrigins:
+        - "*"
+      allowedHeaders:
+        - Content-Type
+        - Authorization
+      allowedMethods:
+        - GET
+        - POST
+        - PATCH
+        - DELETE
+        - OPTIONS
+
+plugins:
+  - serverless-esbuild
+
+custom:
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    target: node20
+    platform: node
+    configFile: esbuild.config.js
+    packager: yarn
+    exclude:
+      - "@aws-sdk/*"
+
+package:
+  individually: true
+
+functions:
+  register:
+    handler: src/functions/auth/register.handler
+    events:
+      - httpApi:
+          path: /auth/register
+          method: post
+
+  login:
+    handler: src/functions/auth/login.handler
+    events:
+      - httpApi:
+          path: /auth/login
+          method: post
+
+  listUsers:
+    handler: src/functions/users/list.handler
+    events:
+      - httpApi:
+          path: /users
+          method: get
+
+  getUser:
+    handler: src/functions/users/get.handler
+    events:
+      - httpApi:
+          path: /users/{id}
+          method: get
+
+  updateUser:
+    handler: src/functions/users/update.handler
+    events:
+      - httpApi:
+          path: /users/{id}
+          method: patch
+
+  deleteUser:
+    handler: src/functions/users/delete.handler
+    events:
+      - httpApi:
+          path: /users/{id}
+          method: delete

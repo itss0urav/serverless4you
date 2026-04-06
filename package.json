@@ -1,0 +1,24 @@
+{
+  "name": "lambda",
+  "version": "1.0.0",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.4.1",
+    "nanoid": "3",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.161",
+    "@types/bcryptjs": "^3.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^25.5.2",
+    "esbuild": "^0.28.0",
+    "esbuild-plugin-path-alias": "^1.0.7",
+    "serverless": "^4.33.3",
+    "serverless-esbuild": "^1.57.0",
+    "typescript": "^6.0.2"
+  }
+}
