@@ -1,8 +1,6 @@
 org: nomslead
 service: v0
 
-useDotenv: true
-
 provider:
   name: aws
   runtime: nodejs20.x
@@ -27,20 +25,17 @@ provider:
         - DELETE
         - OPTIONS
 
+build:
+  esbuild:
+    configFile: ./esbuild.config.js
+
 plugins:
-  - serverless-esbuild
+  - serverless-offline
 
 custom:
-  esbuild:
-    bundle: true
-    minify: false
-    sourcemap: true
-    target: node20
-    platform: node
-    configFile: esbuild.config.js
-    packager: yarn
-    exclude:
-      - "@aws-sdk/*"
+  serverless-offline:
+    httpPort: 3000
+    reloadHandler: true
 
 package:
   individually: true

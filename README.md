@@ -1,31 +1,41 @@
 # v0 — Serverless User API
 
-A JWT-authenticated REST API built with AWS Lambda, TypeScript, MongoDB, and Serverless Framework.
+A JWT-authenticated REST API built with AWS Lambda, TypeScript, MongoDB, and Serverless Framework v4.
 
 ## Stack
 
-TypeScript, Node.js 20, AWS Lambda, MongoDB (Mongoose), Zod, JWT, bcrypt, esbuild
+TypeScript, Node.js 20, AWS Lambda, MongoDB (Mongoose), Zod, JWT, bcrypt.
+Bundling uses the esbuild compiler built into Serverless Framework v4 — no build plugin required.
 
 ## Setup
 
 ```bash
-yarn install
+pnpm install
 cp .env.example .env   # fill in your values
+sls login              # required once: v4 needs authentication
 ```
 
 ## .env
 
 ```
 STAGE=dev
-MONGODB_URI=mongodb://localhost:27017/lambda
-JWT_SECRET=your-secret-key
+MONGODB_URI=mongodb://127.0.0.1:27017/lambda
+JWT_SECRET=replace-with-a-long-random-string
 ```
 
-## Deploy
+`.env` is loaded automatically by Serverless Framework v4.
 
-```bash
-yarn sls deploy
-```
+## Scripts
+
+| Command | What it does |
+|---------|--------------|
+| `pnpm dev` | Run the API locally on http://localhost:3000 via serverless-offline |
+| `pnpm typecheck` | Type-check without emitting files |
+| `pnpm package` | Build deployment artifacts into `.serverless/` |
+| `pnpm deploy` | Deploy to AWS |
+| `pnpm remove` | Tear down the deployed stack |
+
+Local development needs a running MongoDB — either a local server or a MongoDB Atlas connection string in `MONGODB_URI`.
 
 ## Endpoints
 
@@ -38,6 +48,8 @@ yarn sls deploy
 | PATCH | /users/{id} | Yes | Update user |
 | DELETE | /users/{id} | Yes | Delete user |
 
-## Docs
+Authenticated routes expect a `Authorization: Bearer <token>` header.
 
-See [docs/](./docs/00-index.md) for a full beginner's guidebook.
+## Build from scratch
+
+See [SETUP.md](./SETUP.md) for the ordered, step-by-step build of this project from an empty folder.
