@@ -34,7 +34,7 @@ pnpm add mongoose zod bcryptjs jsonwebtoken nanoid@3
 ```
 
 ```bash
-pnpm add -D typescript @types/node @types/aws-lambda @types/bcryptjs @types/jsonwebtoken serverless serverless-offline esbuild-plugin-path-alias
+pnpm add -D typescript @types/node @types/aws-lambda @types/bcryptjs @types/jsonwebtoken serverless serverless-offline
 ```
 
 ---
@@ -109,30 +109,7 @@ mkdir -p src/lib/utils
 
 ---
 
-## 8. Create `esbuild.config.js`
-
-```js
-const path = require("path");
-const pathAlias = require("esbuild-plugin-path-alias");
-
-module.exports = () => ({
-  bundle: true,
-  minify: false,
-  sourcemap: true,
-  target: "node20",
-  platform: "node",
-  plugins: [
-    pathAlias({
-      "@lib": path.resolve(__dirname, "src/lib"),
-      "@functions": path.resolve(__dirname, "src/functions"),
-    }),
-  ],
-});
-```
-
----
-
-## 9. Create `.gitignore`
+## 8. Create `.gitignore`
 
 ```
 node_modules
@@ -144,7 +121,7 @@ undefined
 
 ---
 
-## 10. Create `.env.example`
+## 9. Create `.env.example`
 
 ```
 STAGE=dev
@@ -154,7 +131,7 @@ JWT_SECRET=replace-with-a-long-random-string
 
 ---
 
-## 11. Create `.env`
+## 10. Create `.env`
 
 ```bash
 cp .env.example .env
@@ -164,7 +141,7 @@ Then edit `.env` and set a real `MONGODB_URI` and `JWT_SECRET`.
 
 ---
 
-## 12. Create `serverless.yml`
+## 11. Create `serverless.yml`
 
 Replace `org: nomslead` with your own Serverless Dashboard org name.
 
@@ -198,7 +175,10 @@ provider:
 
 build:
   esbuild:
-    configFile: ./esbuild.config.js
+    bundle: true
+    minify: false
+    sourcemap: true
+    target: node20
 
 plugins:
   - serverless-offline
@@ -256,7 +236,7 @@ functions:
 ```
 
 ---
-## 13. Create `src/lib/errors/service-error.ts`
+## 12. Create `src/lib/errors/service-error.ts`
 
 ```ts
 export class ServiceError extends Error {
@@ -271,7 +251,7 @@ export class ServiceError extends Error {
 
 ---
 
-## 14. Create `src/lib/db/connection.ts`
+## 13. Create `src/lib/db/connection.ts`
 
 ```ts
 import mongoose from "mongoose";
@@ -293,7 +273,7 @@ export class Database {
 
 ---
 
-## 15. Create `src/lib/db/models/user.model.ts`
+## 14. Create `src/lib/db/models/user.model.ts`
 
 ```ts
 import { model, Model, models, Schema, Document } from "mongoose";
@@ -335,7 +315,7 @@ export const UserModel: Model<IUserDocument> = models.User || model("User", user
 
 ---
 
-## 16. Create `src/lib/utils/api-response.ts`
+## 15. Create `src/lib/utils/api-response.ts`
 
 ```ts
 import { APIGatewayProxyResult } from "aws-lambda";
@@ -371,7 +351,7 @@ export class ApiResponse {
 
 ---
 
-## 17. Create `src/lib/utils/jwt.ts`
+## 16. Create `src/lib/utils/jwt.ts`
 
 ```ts
 import jwt from "jsonwebtoken";
@@ -399,7 +379,7 @@ export class JwtService {
 
 ---
 
-## 18. Create `src/lib/utils/validate.ts`
+## 17. Create `src/lib/utils/validate.ts`
 
 ```ts
 import { ZodError, ZodSchema } from "zod";
@@ -420,7 +400,7 @@ export function validate<T>(schema: ZodSchema<T>, input: unknown): ValidationRes
 
 ---
 
-## 19. Create `src/lib/schemas/auth.schema.ts`
+## 18. Create `src/lib/schemas/auth.schema.ts`
 
 ```ts
 import z from "zod";
@@ -443,7 +423,7 @@ export type LoginInput = z.infer<typeof loginSchema>;
 
 ---
 
-## 20. Create `src/lib/schemas/user.schema.ts`
+## 19. Create `src/lib/schemas/user.schema.ts`
 
 ```ts
 import z from "zod";
@@ -459,7 +439,7 @@ export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 
 ---
 
-## 21. Create `src/lib/services/auth.service.ts`
+## 20. Create `src/lib/services/auth.service.ts`
 
 ```ts
 import bcrypt from "bcryptjs";
@@ -493,7 +473,7 @@ export class AuthService {
 
 ---
 
-## 22. Create `src/lib/services/user.service.ts`
+## 21. Create `src/lib/services/user.service.ts`
 
 ```ts
 import { UserModel } from "@lib/db/models/user.model";
@@ -537,7 +517,7 @@ export class UserService {
 ```
 
 ---
-## 23. Create `src/lib/middleware/with-handler.ts`
+## 22. Create `src/lib/middleware/with-handler.ts`
 
 ```ts
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
@@ -563,7 +543,7 @@ export const withHandler = (fn: HandlerFn): HandlerFn => {
 
 ---
 
-## 24. Create `src/lib/middleware/with-auth.ts`
+## 23. Create `src/lib/middleware/with-auth.ts`
 
 ```ts
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
@@ -603,7 +583,7 @@ export const withAuth = (fn: AuthHandlerFn): ((event: APIGatewayProxyEvent) => P
 
 ---
 
-## 25. Create `src/functions/auth/register.ts`
+## 24. Create `src/functions/auth/register.ts`
 
 ```ts
 import { APIGatewayProxyEvent } from "aws-lambda";
@@ -624,7 +604,7 @@ export const handler = withHandler(async (event: APIGatewayProxyEvent) => {
 
 ---
 
-## 26. Create `src/functions/auth/login.ts`
+## 25. Create `src/functions/auth/login.ts`
 
 ```ts
 import { APIGatewayProxyEvent } from "aws-lambda";
@@ -645,7 +625,7 @@ export const handler = withHandler(async (event: APIGatewayProxyEvent) => {
 
 ---
 
-## 27. Create `src/functions/users/list.ts`
+## 26. Create `src/functions/users/list.ts`
 
 ```ts
 import { withAuth } from "@lib/middleware/with-auth";
@@ -663,7 +643,7 @@ export const handler = withAuth(async (event) => {
 
 ---
 
-## 28. Create `src/functions/users/get.ts`
+## 27. Create `src/functions/users/get.ts`
 
 ```ts
 import { withAuth } from "@lib/middleware/with-auth";
@@ -681,7 +661,7 @@ export const handler = withAuth(async (event) => {
 
 ---
 
-## 29. Create `src/functions/users/update.ts`
+## 28. Create `src/functions/users/update.ts`
 
 ```ts
 import { withAuth } from "@lib/middleware/with-auth";
@@ -704,7 +684,7 @@ export const handler = withAuth(async (event) => {
 
 ---
 
-## 30. Create `src/functions/users/delete.ts`
+## 29. Create `src/functions/users/delete.ts`
 
 ```ts
 import { withAuth } from "@lib/middleware/with-auth";
@@ -722,13 +702,13 @@ export const handler = withAuth(async (event) => {
 
 ---
 
-## 31. Add scripts to `package.json`
+## 30. Add scripts to `package.json`
 
 Add this `scripts` block to `package.json`:
 
 ```json
 "scripts": {
-  "dev": "sls offline start",
+  "dev": "sls offline",
   "deploy": "sls deploy",
   "remove": "sls remove",
   "package": "sls package",
@@ -738,7 +718,7 @@ Add this `scripts` block to `package.json`:
 
 ---
 
-## 32. Type-check
+## 31. Type-check
 
 ```bash
 pnpm typecheck
@@ -748,13 +728,13 @@ Expect no output errors.
 
 ---
 
-## 33. Start MongoDB
+## 32. Start MongoDB
 
 Make sure MongoDB is running and reachable at the `MONGODB_URI` in your `.env`.
 
 ---
 
-## 34. Run locally
+## 33. Run locally
 
 ```bash
 pnpm dev
@@ -764,7 +744,7 @@ The API is now on http://localhost:3000.
 
 ---
 
-## 35. Test the endpoints
+## 34. Test the endpoints
 
 Register a user:
 
@@ -791,7 +771,7 @@ curl http://localhost:3000/users \
 
 ---
 
-## 36. Build the deployment package
+## 35. Build the deployment package
 
 ```bash
 pnpm package
@@ -801,7 +781,7 @@ Artifacts appear in `.serverless/`.
 
 ---
 
-## 37. Deploy to AWS
+## 36. Deploy to AWS
 
 ```bash
 pnpm deploy
